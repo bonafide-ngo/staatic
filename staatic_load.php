@@ -9,8 +9,12 @@ require __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/src/Publication/ChangeEvent.php';
 require_once __DIR__ . '/src/Publication/ChangeEventRepository.php';
 require_once __DIR__ . '/src/Publication/ChangeEventBaseline.php';
+require_once __DIR__ . '/src/Publication/PublicationQueueRepository.php';
+require_once __DIR__ . '/src/Publication/PublicationQueue.php';
+require_once __DIR__ . '/src/Publication/PublicationQueueRequest.php';
 require_once __DIR__ . '/src/Bridge/CrawlUrlProvider/ChangeEventsCrawlUrlProvider.php';
 require_once __DIR__ . '/src/Module/TrackChangeEvents.php';
+require_once __DIR__ . '/src/Module/Rest/PublicationTriggerEndpoint.php';
 
 function staatic_activate($networkWide)
 {

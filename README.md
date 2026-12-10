@@ -77,18 +77,38 @@ The admin toolbar also offers **Full Publish** and **Publish Changes**. Change p
 
 ## REST API
 
-This Community edition exposes authenticated REST endpoints for publication status and logs:
+This Community edition exposes authenticated REST endpoints for starting and monitoring publications:
 
+- `POST /wp-json/staatic/v1/publish`
+- `GET /wp-json/staatic/v1/publish-queue/{queueId}`
 - `POST /wp-json/staatic/v1/publication-status`
 - `POST /wp-json/staatic/v1/publication-logs`
 
-Both endpoints require a user with the `staatic_publish` capability and accept a publication ID in the JSON request body:
+The publish endpoint requires a `mode` in its JSON request body. Start a full publication with:
+
+```json
+{"mode":"full"}
+```
+
+Use `{"mode":"changes"}` to queue a change publication. Requests are durably stored and processed one at a time in FIFO order. The endpoint immediately responds with `202 Accepted`; this means the request was queued, not that publication has finished or even started. For example:
+
+```json
+{"queueId":"queue-uuid","requestedMode":"changes","status":"queued","queueStatusUrl":"https://example.com/wp-json/staatic/v1/publish-queue/queue-uuid"}
+```
+
+Poll `queueStatusUrl` to see whether the request is `queued`, `starting`, `running`, `completed`, `failed`, or `canceled`. Completed, failed, and canceled queue records are retained for 30 days. Once a request has a `publicationId`, send that ID to the publication status and logs endpoints to monitor the build. If `changes` has no compatible baseline or no tracked events, it safely becomes a full publication; the queue status reports the actual `publicationType`.
+
+Canceling the active publication from the Staatic admin toolbar, or replacing it with WP-CLI `--force`, also cancels queued REST publication requests. New requests submitted afterward are queued normally.
+
+All four endpoints require a user with the `staatic_publish` capability. Authentication uses WordPress's standard REST API mechanisms, such as cookie authentication with an `X-WP-Nonce` or an Application Password over HTTPS; this plugin adds no separate token scheme.
+
+The status and log endpoints accept a publication ID in the JSON request body:
 
 ```json
 {"id":"publication-id"}
 ```
 
-These endpoints report on publications; this Community code does not provide a REST endpoint to start one. Use the admin interface, WP-CLI, or an in-WordPress integration instead.
+The endpoints are also available at custom WordPress REST API prefixes and under subdirectory installations; use the site's REST API index or the returned `queueStatusUrl` instead of assuming `/wp-json/`.
 
 ## Compatibility and operational notes
 
@@ -108,7 +128,14 @@ This section lists changes introduced specifically by this fork. Keep upstream C
 
 - Added in: 1.15.3
 - Behavior: choose a full-site publication or publish tracked post and taxonomy changes into the previous compatible build.
-- Configuration or migration: the change-event table is created by the `1.15.3` database migration. Full publication remains the default in WP-CLI; use `wp staatic publish --partial` for change-only mode.
+- REST API: `POST /wp-json/staatic/v1/publish` accepts `mode: full` or `mode: changes` and uses WordPress REST authentication plus the `staatic_publish` capability.
+- Configuration or migration: change events are created by the `1.15.3` migration. Full publication remains the default in WP-CLI; use `wp staatic publish --partial` for change-only mode.
+
+### REST publication queue
+
+- Added in: 1.15.4
+- Behavior: REST publish requests are durably queued and started one at a time in FIFO order; the request immediately returns `202 Accepted` with a queue ID rather than waiting for the build to finish. A database-level atomic claim prevents two publishers from starting at once.
+- Configuration or migration: the queue table is created by the `1.15.4` database migration. Poll `GET /wp-json/staatic/v1/publish-queue/{queueId}` for queue status.
 
 Suggested entry format:
 

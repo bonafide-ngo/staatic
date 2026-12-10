@@ -87,6 +87,12 @@ final class BackgroundPublisher extends WP_Background_Process
      */
     public function initiatePublication($publication): bool
     {
+        $publication = $this->publicationRepository->find($publication->id());
+        if (!$publication) {
+            $this->logger->warning(__('Ignoring publication; publication record no longer exists', 'staatic'));
+
+            return \false;
+        }
         if (!$publication->status()->isPending()) {
             $this->logger->notice(sprintf(
                 /* translators: %s: Publication ID. */
@@ -150,10 +156,14 @@ final class BackgroundPublisher extends WP_Background_Process
         $this->logger->notice(__('Canceling publication', 'staatic'), [
             'publicationId' => $currentPublicationId
         ]);
+        $processWasRunning = $this->is_process_running();
         $this->cancel_process();
         $publication->markCanceled();
         $this->publicationRepository->update($publication);
-        update_option('staatic_current_publication_id', '');
+        if (!$processWasRunning) {
+            update_option('staatic_current_publication_id', '');
+        }
+        do_action('staatic_publication_canceled', $publication, $processWasRunning);
 
         return \true;
     }
@@ -369,7 +379,6 @@ final class BackgroundPublisher extends WP_Background_Process
      */
     protected function handleFailure($failure): void
     {
-        update_option('staatic_current_publication_id', '');
         $this->publication->markFailed();
         $this->publicationRepository->update($this->publication);
         $this->logger->critical(sprintf(
@@ -379,6 +388,7 @@ final class BackgroundPublisher extends WP_Background_Process
         ), [
             'failure' => $failure
         ]);
+        do_action('staatic_publication_failed', $this->publication, $failure);
     }
 
     /**
@@ -389,8 +399,10 @@ final class BackgroundPublisher extends WP_Background_Process
      */
     protected function complete()
     {
+        $publication = $this->publication;
         parent::complete();
         update_option('staatic_current_publication_id', '');
+        do_action('staatic_publication_worker_completed', $publication);
     }
 
     /**

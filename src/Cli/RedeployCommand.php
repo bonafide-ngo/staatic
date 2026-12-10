@@ -97,6 +97,7 @@ class RedeployCommand
                 $publication = $this->publicationRepository->find(
                     (string) get_option('staatic_current_publication_id')
                 );
+                do_action('staatic_cancel_pending_publications', $publication);
                 if ($publication) {
                     $this->publicationManager->cancelPublication($publication);
                 }

@@ -87,6 +87,7 @@ final class PublishPage implements ModuleInterface
             check_admin_referer('staatic-publish_cancel');
             $publicationId = sanitize_key($_REQUEST['cancel']);
             if (!$publication = $this->publicationRepository->find($publicationId)) {
+                do_action('staatic_cancel_pending_publications');
                 update_option('staatic_current_publication_id', null);
                 wp_die(sprintf(
                     /* translators: %s: Publication ID. */
@@ -95,6 +96,7 @@ final class PublishPage implements ModuleInterface
                 ));
             }
             //!TODO: what if ran from CLI command?
+            do_action('staatic_cancel_pending_publications', $publication);
             $this->publicationManager->cancelBackgroundPublisher($publication);
             $this->renderFlashMessage(
                 __('Publish', 'staatic'),

@@ -49,7 +49,11 @@ final class FinishTask implements TaskInterface
             $activePublicationOption = $publication->isPreview() ? 'staatic_active_preview_publication_id' : 'staatic_active_publication_id';
             update_option($activePublicationOption, $publication->id());
         }
-        update_option('staatic_current_publication_id', '');
+        $isCli = defined('WP_CLI') && constant('WP_CLI');
+        if ($isCli) {
+            update_option('staatic_current_publication_id', '');
+        }
+        do_action('staatic_publication_finished', $publication, $isCli);
 
         return \true;
     }

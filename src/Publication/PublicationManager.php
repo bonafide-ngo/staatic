@@ -164,10 +164,29 @@ final class PublicationManager implements PublicationManagerInterface
      */
     public function claimPublication($publication): bool
     {
-        if ($this->isPublicationInProgress()) {
+        $optionName = 'staatic_current_publication_id';
+        $insertQuery = $this->wpdb->prepare(
+            "INSERT IGNORE INTO {$this->wpdb->prefix}options (option_name, option_value, autoload) VALUES (%s, %s, %s)",
+            $optionName,
+            '',
+            'yes'
+        );
+        if ($this->wpdb->query($insertQuery) === \false) {
             return \false;
         }
-        update_option('staatic_current_publication_id', $publication->id());
+
+        $claimQuery = $this->wpdb->prepare(
+            "UPDATE {$this->wpdb->prefix}options SET option_value = %s WHERE option_name = %s AND (option_value = %s OR option_value IS NULL)",
+            $publication->id(),
+            $optionName,
+            ''
+        );
+        if ($this->wpdb->query($claimQuery) !== 1) {
+            return \false;
+        }
+        wp_cache_delete('alloptions', 'options');
+        wp_cache_delete('notoptions', 'options');
+        wp_cache_delete($optionName, 'options');
         update_option('staatic_latest_publication_id', $publication->id());
 
         return \true;

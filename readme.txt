@@ -1,7 +1,7 @@
 === Staatic - Static Site Generator for WordPress ===
 Contributors: staatic
 Tags: performance, seo, security, static, speed
-Stable tag: 1.15.3
+Stable tag: 1.15.4
 Tested up to: 7.2
 Requires at least: 5.0
 Requires PHP: 7.1
@@ -122,11 +122,18 @@ For commercial support, Staatic Premium, or Staatic Cloud questions, you can als
 
 == Changelog ==
 
+= 1.15.4 =
+
+**Features**
+
+* Queues REST-triggered full and change-only publications and starts them in order.
+
 = 1.15.3 =
 
 **Features**
 
 * Adds change-based publications for tracked post and taxonomy updates.
+* Adds an authenticated REST API endpoint to trigger full or change-based publications.
 
 = 1.15.2 =
 
