@@ -3,7 +3,7 @@
  * The Staatic for WordPress plugin bootstrap file
  *
  * @wordpress-plugin
- * Plugin Name:       Staatic - Static Site Generator
+ * Plugin Name:       Staatic - Static Site Generator (FORK)
  * Plugin URI:        https://staatic.com/wordpress
  * Description:       Staatic for WordPress allows you to generate a highly optimized static version of your WordPress site.
  * Version:           1.15.4
