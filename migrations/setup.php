@@ -32,6 +32,10 @@ return new class extends AbstractMigration {
         );
         $this->query(
             $wpdb,
+            "\n            CREATE TABLE {$wpdb->prefix}staatic_change_events (\n                id bigint(20) unsigned NOT NULL auto_increment,\n                event_date datetime NOT NULL,\n                event_type varchar(40) NOT NULL,\n                entity_type varchar(40) NOT NULL,\n                entity_sub_type varchar(40),\n                entity_id bigint(20) unsigned NOT NULL,\n                title text NOT NULL,\n                url varchar(2083) NOT NULL,\n                PRIMARY KEY (id),\n                KEY event_date_id (event_date, id),\n                KEY entity (entity_type, entity_sub_type, entity_id)\n            ) {$wpdb->get_charset_collate()};\n        "
+        );
+        $this->query(
+            $wpdb,
             "\n            CREATE TABLE {$wpdb->prefix}staatic_log_entries (\n                id bigint(20) unsigned NOT NULL auto_increment,\n                uuid binary(16) NOT NULL,\n                log_date datetime NOT NULL,\n                log_level varchar(40) NOT NULL,\n                message text NOT NULL,\n                context text,\n                publication_uuid binary(16),\n                PRIMARY KEY  (id),\n                UNIQUE KEY uuid (uuid),\n                KEY publication_uuid (publication_uuid),\n                KEY log_date (log_date)\n            ) {$wpdb->get_charset_collate()};\n        "
         );
         // `unsigned` is deliberately lower case here. dbDelta compares the declared column type
@@ -73,6 +77,7 @@ return new class extends AbstractMigration {
         $this->query($wpdb, "DROP TABLE IF EXISTS {$wpdb->prefix}staatic_crawl_queue");
         $this->query($wpdb, "DROP TABLE IF EXISTS {$wpdb->prefix}staatic_deployments");
         $this->query($wpdb, "DROP TABLE IF EXISTS {$wpdb->prefix}staatic_known_urls");
+        $this->query($wpdb, "DROP TABLE IF EXISTS {$wpdb->prefix}staatic_change_events");
         $this->query($wpdb, "DROP TABLE IF EXISTS {$wpdb->prefix}staatic_results");
         $this->query($wpdb, "DROP TABLE IF EXISTS {$wpdb->prefix}staatic_results_deployment");
         $this->query($wpdb, "DROP TABLE IF EXISTS {$wpdb->prefix}staatic_log_entries");

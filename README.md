@@ -11,6 +11,7 @@ This project is not affiliated with, sponsored by, or endorsed by Staatic or its
 - Deploy to a local directory, Amazon S3 or S3-compatible storage, GitHub, Netlify, SFTP, or a ZIP archive.
 - Configure additional URLs and filesystem paths, URL and path exclusions, redirects, custom 404 behavior, and HTTP headers.
 - Publish the full site or manually select URLs and paths for a partial publication.
+- Choose **Full Publish** or **Publish Changes**; change publications crawl tracked content changes and merge the results into the active build.
 - Use WP-CLI for publishing and publication maintenance.
 - Use WordPress hooks and filters to integrate with other plugins and customize parts of the publishing workflow.
 - Support WordPress Multisite, WPML, and origin sites protected with HTTP Basic Authentication.
@@ -22,7 +23,7 @@ This project is not affiliated with, sponsored by, or endorsed by Staatic or its
 - A writable work directory and permission for the WordPress server to make HTTP requests to the origin site.
 - A configured deployment target and valid credentials for the selected deployment method.
 
-The plugin header declares WordPress 7.2 as the tested version for this release. Check the plugin's current release metadata for updated compatibility information.
+The WordPress.org plugin readme lists WordPress 7.2 as the tested version for this release. Check the current release metadata for updated compatibility information.
 
 ## Installation
 
@@ -40,7 +41,7 @@ After activation, open the Staatic settings, configure the Build and Deployment 
 
 ## Publishing
 
-The normal publication workflow crawls the site, builds the static output, then deploys it using the configured deployment method. Start a full publication from the Staatic admin screens, or use WP-CLI:
+The normal publication workflow crawls the site, builds the static output, then deploys it using the configured deployment method. Choose Full Publish or Publish Changes from the Staatic admin toolbar, or use WP-CLI:
 
 ```sh
 wp staatic publish
@@ -66,6 +67,14 @@ Selective publications contain only the selected URLs and paths. Depending on th
 
 The CLI also supports preview, skip-deploy, force, and verbose options where applicable. Run `wp staatic publish --help` for the options available in the installed version.
 
+To publish tracked changes from WP-CLI, use:
+
+```sh
+wp staatic publish --partial
+```
+
+The admin toolbar also offers **Full Publish** and **Publish Changes**. Change publications track updates, publishing/unpublishing, and deletion of public posts and public taxonomy terms. They require a compatible completed publication to use as a baseline; without one, when tracking has not covered the baseline, or when no tracked changes exist, Staatic safely falls back to a full publication. The first change publication after installation, upgrade, or reactivation may therefore be a full publish. Do not combine `--partial` with `--only-urls` or `--only-paths`.
+
 ## REST API
 
 This Community edition exposes authenticated REST endpoints for publication status and logs:
@@ -87,13 +96,19 @@ Staatic publishes the output WordPress renders. The deployed static site does no
 
 WordPress REST API responses are excluded by default through the URL exclusion rules. To publish a REST response intentionally, add its URL under **Additional URLs** and adjust any exclusion rule that matches it, such as `/wp-json/*`.
 
+Change tracking does not cover global changes to menus, themes, templates, plugin settings, or arbitrary files. Use **Full Publish** after those changes. Partial publications include configured Additional URLs and linked assets discovered from changed pages, but do not rescan every Additional Path; use a full publication after changing unlinked files in those paths.
+
 Large sites need sufficient disk space for the working files and published output. If a publication stalls or fails, review Staatic's publication logs and Site Health checks, confirm that loopback HTTP requests work, and check that the server can write to the configured work directory and reach the deployment target.
 
 ## Fork Enhancements
 
-This section is reserved for changes introduced specifically by this fork. Keep upstream Community features documented above; list only fork-specific behavior here, including any configuration, migration, or compatibility notes.
+This section lists changes introduced specifically by this fork. Keep upstream Community features documented above; add fork-specific behavior here, including configuration, migration, or compatibility notes.
 
-No fork-specific enhancements have been documented yet.
+### Full and change-only publishing
+
+- Added in: 1.15.3
+- Behavior: choose a full-site publication or publish tracked post and taxonomy changes into the previous compatible build.
+- Configuration or migration: the change-event table is created by the `1.15.3` database migration. Full publication remains the default in WP-CLI; use `wp staatic publish --partial` for change-only mode.
 
 Suggested entry format:
 

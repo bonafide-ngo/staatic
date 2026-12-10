@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Staatic\WordPress\Module;
 
+use Staatic\WordPress\Publication\ChangeEventRepository;
 use Staatic\WordPress\Publication\PublicationManager;
 
 final class RegisterPublishHook implements ModuleInterface
@@ -24,6 +25,7 @@ final class RegisterPublishHook implements ModuleInterface
     public function hooks(): void
     {
         add_action(self::HOOK, [$this, 'publish']);
+        (new TrackChangeEvents(new ChangeEventRepository($GLOBALS['wpdb'])))->hooks();
     }
 
     public function publish(): void

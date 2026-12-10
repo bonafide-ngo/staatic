@@ -1,7 +1,7 @@
 === Staatic - Static Site Generator for WordPress ===
 Contributors: staatic
 Tags: performance, seo, security, static, speed
-Stable tag: 1.15.2
+Stable tag: 1.15.3
 Tested up to: 7.2
 Requires at least: 5.0
 Requires PHP: 7.1
@@ -23,6 +23,7 @@ Features of Staatic include:
 
 * Crawls your WordPress site and builds a static publication from the pages and assets it discovers.
 * Publishes from WordPress Admin, with publication status, logs, resource details, and downloadable output.
+* Offers full-site and change-only publishing modes for tracked public posts and taxonomy terms.
 * Deploys to Local Directory, Amazon S3 or S3-compatible storage, GitHub, Netlify, SFTP, or a zip archive.
 * Supports redirects, custom 404 pages, additional URLs and paths, exclude rules, and HTTP headers.
 * Includes a WP-CLI command for command-line publication workflows.
@@ -120,6 +121,12 @@ For commercial support, Staatic Premium, or Staatic Cloud questions, you can als
 3. Configure build, deployment, and advanced publication settings for your site.
 
 == Changelog ==
+
+= 1.15.3 =
+
+**Features**
+
+* Adds change-based publications for tracked post and taxonomy updates.
 
 = 1.15.2 =
 

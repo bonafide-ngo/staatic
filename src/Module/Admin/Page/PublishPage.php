@@ -39,6 +39,9 @@ final class PublishPage implements ModuleInterface
     /** @var string */
     public const PAGE_SLUG = 'staatic-publish';
 
+    /** @var string */
+    public const CHANGES_PAGE_SLUG = 'staatic-publish-changes';
+
     public function __construct(
         AdminNavigation $navigation,
         PartialRenderer $renderer,
@@ -66,6 +69,13 @@ final class PublishPage implements ModuleInterface
             __('Publish', 'staatic'),
             self::PAGE_SLUG,
             [$this, 'render'],
+            'staatic_publish',
+            PublicationsPage::PAGE_SLUG
+        );
+        $this->navigation->addPage(
+            __('Publish Changes', 'staatic'),
+            self::CHANGES_PAGE_SLUG,
+            [$this, 'renderChanges'],
             'staatic_publish',
             PublicationsPage::PAGE_SLUG
         );
@@ -100,6 +110,21 @@ final class PublishPage implements ModuleInterface
         $this->triggerPublication(__('Publish', 'staatic'), function () {
             return $this->createPublication();
         });
+    }
+
+    public function renderChanges(): void
+    {
+        check_admin_referer('staatic-publish_changes');
+        $isPreview = !empty($_REQUEST['preview']);
+        if ($isPreview && !apply_filters('staatic_deployment_strategy_supports_preview', \false)) {
+            wp_die(__('The configured deployment method does not support preview publications.', 'staatic'));
+        }
+        $this->triggerPublication(
+            $isPreview ? __('Publish Changes to Preview Site', 'staatic') : __('Publish Changes', 'staatic'),
+            function () use ($isPreview) {
+                return $this->publicationManager->createPartialPublication([], $isPreview);
+            }
+        );
     }
 
     private function createPublication(): Publication

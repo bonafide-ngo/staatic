@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Staatic\WordPress\Module;
 
 use Staatic\WordPress\Logging\LogEntryCleanup;
+use Staatic\WordPress\Publication\ChangeEventRepository;
 use Staatic\WordPress\Publication\PublicationCleanup;
 use Staatic\WordPress\Service\ResourceCleanup;
 use Staatic\WordPress\Service\Scheduler;
@@ -69,5 +70,6 @@ final class Cleanup implements ModuleInterface
         $this->logEntryCleanup->cleanup();
         $this->publicationCleanup->cleanup();
         $this->resourceCleanup->cleanup();
+        (new ChangeEventRepository($GLOBALS['wpdb']))->cleanup();
     }
 }

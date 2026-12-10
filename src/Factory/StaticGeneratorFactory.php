@@ -16,6 +16,7 @@ use Staatic\Crawler\CrawlUrlProvider\AdditionalUrlCrawlUrlProvider;
 use Staatic\Crawler\CrawlUrlProvider\CrawlUrlProviderCollection;
 use Staatic\Crawler\CrawlUrlProvider\EntryCrawlUrlProvider;
 use Staatic\Crawler\CrawlUrlProvider\PageNotFoundCrawlUrlProvider;
+use Staatic\WordPress\Bridge\CrawlUrlProvider\ChangeEventsCrawlUrlProvider;
 use Staatic\Crawler\Crawler;
 use Staatic\Crawler\KnownUrlsContainer\KnownUrlsContainerInterface;
 use Staatic\Crawler\UrlTransformer\UrlTransformerInterface;
@@ -32,6 +33,7 @@ use Staatic\Framework\Transformer\StaaticTransformer;
 use Staatic\Framework\Transformer\TransformerCollection;
 use Staatic\WordPress\Bridge\HtmlUrlExtractorMapping;
 use Staatic\WordPress\Publication\ProcessTimeLimit;
+use Staatic\WordPress\Publication\ChangeEventRepository;
 use Staatic\WordPress\Publication\Publication;
 use Staatic\WordPress\Publication\PublicationTickObserver;
 use Staatic\WordPress\Service\AdditionalPaths;
@@ -484,7 +486,24 @@ final class StaticGeneratorFactory
     {
         $build = $publication->build();
         $providers = new CrawlUrlProviderCollection();
-        if ($subset = $publication->metadataByKey('subset')) {
+        if ($build->parentId() && !$publication->metadataByKey('subset')) {
+            $dateSince = $publication->metadataByKey('changeEventsFrom') ? new \DateTimeImmutable(
+                $publication->metadataByKey('changeEventsFrom')
+            ) : $build->dateCreated();
+            $providers->addProvider(new ChangeEventsCrawlUrlProvider(
+                new ChangeEventRepository($GLOBALS['wpdb']),
+                $dateSince,
+                $build->dateCreated(),
+                $build->entryUrl()
+            ));
+            if ($notFoundPath = get_option('staatic_page_not_found_path')) {
+                $providers->addProvider(new PageNotFoundCrawlUrlProvider($build->entryUrl()->withPath($notFoundPath)));
+            }
+            $additionalUrls = $this->getAdditionalUrls($build);
+            if (count($additionalUrls)) {
+                $providers->addProvider(new AdditionalUrlCrawlUrlProvider($additionalUrls, $build->entryUrl()));
+            }
+        } elseif ($subset = $publication->metadataByKey('subset')) {
             $additionalUrls = AdditionalUrls::resolve((string) $subset['urls'], $build->entryUrl());
             if (count($additionalUrls)) {
                 $providers->addProvider(new AdditionalUrlCrawlUrlProvider($additionalUrls, $build->entryUrl()));

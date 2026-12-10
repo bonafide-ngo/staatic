@@ -43,6 +43,9 @@ class PublishCommand
      */
     protected $taskProvider;
 
+    /** @var bool */
+    protected $partial = \false;
+
     use PublishesFromCli;
 
     public function __construct(
@@ -71,6 +74,11 @@ class PublishCommand
      * [--only-paths=<paths>]
      * : Optionally a comma-separated list of filesystem paths to publish selectively, together with any --only-urls.
      *
+      * [--[no-]partial]
+      * : Whether or not to publish only tracked changes since the active publication.
+      * ---
+      * default: false
+      *
      * [--[no-]preview]
      * : Whether or not to create a preview build, if supported by the deployment method.
      * ---
@@ -95,6 +103,7 @@ class PublishCommand
      * ## EXAMPLES
      *
      *     wp staatic publish
+      *     wp staatic publish --partial
      *
      * @when after_wp_load
      */
@@ -104,6 +113,7 @@ class PublishCommand
         $preview = get_flag_value($assoc_args, 'preview', \false);
         $verbose = get_flag_value($assoc_args, 'verbose', \false);
         $force = get_flag_value($assoc_args, 'force', \false);
+        $this->partial = (bool) get_flag_value($assoc_args, 'partial', \false);
         if ($preview && !apply_filters('staatic_deployment_strategy_supports_preview', \false)) {
             WP_CLI::error(__('The configured deployment method does not support preview publications.', 'staatic'));
         }
@@ -146,6 +156,9 @@ class PublishCommand
      */
     protected function validateRequest($urls, $paths): void
     {
+        if ($this->partial && ($urls || $paths)) {
+            WP_CLI::error(__('The --partial option cannot be used with --only-urls or --only-paths.', 'staatic'));
+        }
         if (!$urls && !$paths) {
             return;
         }
@@ -172,6 +185,10 @@ class PublishCommand
         }
         if (!$deploy) {
             $metadata['skipDeploy'] = \true;
+        }
+
+        if ($this->partial) {
+            return $this->publicationManager->createPartialPublication($metadata, $preview);
         }
 
         return $this->publicationManager->createPublication($metadata, null, null, $preview);

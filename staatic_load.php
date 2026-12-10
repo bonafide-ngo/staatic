@@ -6,6 +6,12 @@ use Staatic\WordPress\Premium\Deactivator;
 
 require __DIR__ . '/vendor/autoload.php';
 
+require_once __DIR__ . '/src/Publication/ChangeEvent.php';
+require_once __DIR__ . '/src/Publication/ChangeEventRepository.php';
+require_once __DIR__ . '/src/Publication/ChangeEventBaseline.php';
+require_once __DIR__ . '/src/Bridge/CrawlUrlProvider/ChangeEventsCrawlUrlProvider.php';
+require_once __DIR__ . '/src/Module/TrackChangeEvents.php';
+
 function staatic_activate($networkWide)
 {
     $bootstrap = Bootstrap::instance();

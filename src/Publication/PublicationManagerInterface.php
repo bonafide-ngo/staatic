@@ -26,6 +26,15 @@ interface PublicationManagerInterface
     ): Publication;
 
     /**
+     * Creates a publication containing changes since the active compatible publication.
+     * Falls back to a full publication when there is no compatible parent or no tracked changes.
+     *
+     * @param mixed[] $metadata
+     * @param bool $isPreview
+     */
+    public function createPartialPublication($metadata = [], $isPreview = \false): Publication;
+
+    /**
      * @param Publication $publication
      */
     public function claimPublication($publication): bool;

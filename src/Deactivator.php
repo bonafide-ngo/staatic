@@ -22,6 +22,7 @@ final class Deactivator
 
     public function deactivate(): void
     {
+        update_option('staatic_change_tracking_started', (new \DateTimeImmutable())->format('c'));
         $this->unscheduleEvents();
     }
 

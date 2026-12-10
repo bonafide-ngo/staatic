@@ -128,6 +128,37 @@ final class PublicationManager implements PublicationManagerInterface
         return $publication;
     }
 
+    public function createPartialPublication($metadata = [], $isPreview = \false): Publication
+    {
+        $activePublicationId = get_option($isPreview ? 'staatic_active_preview_publication_id' : 'staatic_active_publication_id');
+        $parentPublication = $activePublicationId ? $this->publicationRepository->find($activePublicationId) : null;
+        if (!$parentPublication || !$this->isCompatibleParent($parentPublication, $isPreview)) {
+            return $this->createPublication($metadata, null, null, $isPreview);
+        }
+
+        $baseline = ChangeEventBaseline::date($parentPublication);
+        $trackingStarted = get_option('staatic_change_tracking_started');
+        if (!$trackingStarted || $baseline->getTimestamp() <= (new DateTimeImmutable($trackingStarted))->getTimestamp()) {
+            return $this->createPublication($metadata, null, null, $isPreview);
+        }
+
+        $changeEventRepository = new ChangeEventRepository($this->wpdb);
+        if (!$changeEventRepository->countForRange($baseline, new DateTimeImmutable())) {
+            return $this->createPublication($metadata, null, null, $isPreview);
+        }
+
+        $metadata['changeEventsFrom'] = $baseline->format('c');
+        $metadata['changeEventsSince'] = $baseline->format('c');
+        $build = $this->createBuild($isPreview, $parentPublication->build()->id());
+
+        return $this->createPublication(
+            $metadata,
+            $build,
+            $this->deploymentFactory->create($build->id()),
+            $isPreview
+        );
+    }
+
     /**
      * @param Publication $publication
      */

@@ -97,10 +97,19 @@ final class RegisterAdminBar implements ModuleInterface
             $wp_admin_bar->add_node([
                 'parent' => 'staatic-toolbar',
                 'id' => 'staatic-toolbar-publish',
-                'title' => __('Publish', 'staatic'),
+                'title' => __('Full Publish', 'staatic'),
                 'href' => wp_nonce_url(
                     admin_url(sprintf('admin.php?page=%s', PublishPage::PAGE_SLUG)),
                     'staatic-publish'
+                )
+            ]);
+            $wp_admin_bar->add_node([
+                'parent' => 'staatic-toolbar',
+                'id' => 'staatic-toolbar-publish-changes',
+                'title' => __('Publish Changes', 'staatic'),
+                'href' => wp_nonce_url(
+                    admin_url(sprintf('admin.php?page=%s', PublishPage::CHANGES_PAGE_SLUG)),
+                    'staatic-publish_changes'
                 )
             ]);
             if (current_user_can('staatic_publish_subset')) {
@@ -115,10 +124,19 @@ final class RegisterAdminBar implements ModuleInterface
                 $wp_admin_bar->add_node([
                     'parent' => 'staatic-toolbar',
                     'id' => 'staatic-toolbar-publish-preview',
-                    'title' => __('Publish to Preview Site', 'staatic'),
+                    'title' => __('Full Publish to Preview Site', 'staatic'),
                     'href' => wp_nonce_url(
                         admin_url(sprintf('admin.php?page=%s&preview=1', PublishPage::PAGE_SLUG)),
                         'staatic-publish'
+                    )
+                ]);
+                $wp_admin_bar->add_node([
+                    'parent' => 'staatic-toolbar',
+                    'id' => 'staatic-toolbar-publish-changes-preview',
+                    'title' => __('Publish Changes to Preview Site', 'staatic'),
+                    'href' => wp_nonce_url(
+                        admin_url(sprintf('admin.php?page=%s&preview=1', PublishPage::CHANGES_PAGE_SLUG)),
+                        'staatic-publish_changes'
                     )
                 ]);
             }
