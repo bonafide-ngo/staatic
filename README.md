@@ -1,4 +1,4 @@
-# Independent Static WordPress Fork
+# Independent Staatic WordPress Fork
 
 This repository is an independently maintained fork of the Community edition of Staatic for WordPress, a static-site publishing plugin. It lets you continue authoring in WordPress while generating a static copy of the site's public output for deployment to a directory, storage service, or static hosting provider.
 
