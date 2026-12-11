@@ -114,6 +114,7 @@ final class TrackChangeEvents implements ModuleInterface
                 $this->createTermEventsForTermAndAncestors(ChangeEvent::TYPE_PUBLISHED, $taxonomySlug, $term);
             }
         }
+        $this->createPostLanguageHomeEvent($post);
     }
 
     public function handleTermEdit(int $termId, string $taxonomySlug, array $args): void
@@ -183,6 +184,54 @@ final class TrackChangeEvents implements ModuleInterface
             $url
         ));
         $this->createPostTermEvents($post);
+        $this->createPostLanguageHomeEvent($post);
+    }
+
+    private function createPostLanguageHomeEvent(WP_Post $post): void
+    {
+        $languageHomeUrl = $this->postLanguageHomeUrl($post);
+        if (!$languageHomeUrl) {
+            return;
+        }
+        $url = $this->normalizeUrl($languageHomeUrl);
+        if (isset($this->handledUrls[$url])) {
+            return;
+        }
+        $this->handledUrls[$url] = true;
+        $this->changeEventRepository->add(new ChangeEvent(
+            new DateTimeImmutable(),
+            ChangeEvent::TYPE_PUBLISHED,
+            ChangeEvent::ENTITY_TYPE_POST,
+            $post->post_type,
+            (int) $post->ID,
+            $post->post_title,
+            $url
+        ));
+    }
+
+    private function postLanguageHomeUrl(WP_Post $post): ?string
+    {
+        if (function_exists('pll_get_post_language') && function_exists('pll_home_url')) {
+            $languageCode = pll_get_post_language($post->ID, 'slug');
+            if (is_string($languageCode) && $languageCode !== '') {
+                $homeUrl = pll_home_url($languageCode);
+
+                return is_string($homeUrl) ? $homeUrl : null;
+            }
+        }
+        if (!has_filter('wpml_element_language_code') || !has_filter('wpml_permalink')) {
+            return null;
+        }
+        $languageCode = apply_filters('wpml_element_language_code', null, [
+            'element_id' => (int) $post->ID,
+            'element_type' => 'post_' . $post->post_type
+        ]);
+        if (!is_string($languageCode) || $languageCode === '') {
+            return null;
+        }
+        $homeUrl = apply_filters('wpml_permalink', trailingslashit((string) get_option('home')), $languageCode, true);
+
+        return is_string($homeUrl) ? $homeUrl : null;
     }
 
     private function createPostTermEvents(WP_Post $post): void
