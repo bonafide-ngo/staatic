@@ -31,10 +31,22 @@ final class PublicationQueueRequest extends WP_Async_Request
         $this->publicationQueue->processNext();
     }
 
+    protected function get_query_args()
+    {
+        $currentUserId = \get_current_user_id();
+        \wp_set_current_user(0);
+        try {
+            return parent::get_query_args();
+        } finally {
+            \wp_set_current_user($currentUserId);
+        }
+    }
+
     protected function get_post_args()
     {
         return array_merge(parent::get_post_args(), [
-            'timeout' => 1
+            'timeout' => 1,
+            'cookies' => []
         ]);
     }
 }
