@@ -38,6 +38,7 @@ final class TrackChangeEvents implements ModuleInterface
         add_action('future_to_publish', [$this, 'handleScheduledPostPublished'], 10, 1);
         add_action('save_post', [$this, 'handleSavePost'], 10, 3);
         add_action('before_delete_post', [$this, 'handleDeletePost'], 10, 2);
+        add_action('set_object_terms', [$this, 'handleSetObjectTerms'], 10, 6);
         add_action('edit_terms', [$this, 'handleTermEdit'], 10, 3);
         add_action('edited_term', [$this, 'handleTermEdited'], 10, 4);
         add_action('create_term', [$this, 'handleCreateTerm'], 10, 4);
@@ -88,6 +89,30 @@ final class TrackChangeEvents implements ModuleInterface
         $post = $post ?: get_post($postId);
         if ($post instanceof WP_Post && $post->post_status === 'publish' && $this->isQualifiedPost($post)) {
             $this->createPostEvent(ChangeEvent::TYPE_UNPUBLISHED, $post);
+        }
+    }
+
+    public function handleSetObjectTerms(
+        int $objectId,
+        $terms,
+        array $termTaxonomyIds,
+        string $taxonomySlug,
+        bool $append,
+        array $oldTermTaxonomyIds
+    ): void {
+        if (!$this->isPublicTaxonomy($taxonomySlug)) {
+            return;
+        }
+        $post = get_post($objectId);
+        if (!$post instanceof WP_Post || $post->post_status !== 'publish' || !$this->isQualifiedPost($post)) {
+            return;
+        }
+        $termTaxonomyIds = array_unique(array_map('intval', array_merge($termTaxonomyIds, $oldTermTaxonomyIds)));
+        foreach ($termTaxonomyIds as $termTaxonomyId) {
+            $term = get_term_by('term_taxonomy_id', $termTaxonomyId, $taxonomySlug);
+            if ($term instanceof WP_Term) {
+                $this->createTermEventsForTermAndAncestors(ChangeEvent::TYPE_PUBLISHED, $taxonomySlug, $term);
+            }
         }
     }
 
@@ -157,6 +182,43 @@ final class TrackChangeEvents implements ModuleInterface
             $post->post_title,
             $url
         ));
+        $this->createPostTermEvents($post);
+    }
+
+    private function createPostTermEvents(WP_Post $post): void
+    {
+        foreach (get_object_taxonomies($post->post_type) as $taxonomySlug) {
+            if (!$this->isPublicTaxonomy($taxonomySlug)) {
+                continue;
+            }
+            $terms = wp_get_object_terms($post->ID, $taxonomySlug);
+            if (is_wp_error($terms)) {
+                continue;
+            }
+            foreach ($terms as $term) {
+                if ($term instanceof WP_Term) {
+                    $this->createTermEventsForTermAndAncestors(
+                        ChangeEvent::TYPE_PUBLISHED,
+                        $taxonomySlug,
+                        $term
+                    );
+                }
+            }
+        }
+    }
+
+    private function createTermEventsForTermAndAncestors(string $eventType, string $taxonomySlug, WP_Term $term): void
+    {
+        $termIds = array_unique(array_merge(
+            [(int) $term->term_id],
+            array_map('intval', get_ancestors($term->term_id, $taxonomySlug, 'taxonomy'))
+        ));
+        foreach ($termIds as $termId) {
+            $termUrl = get_term_link($termId, $taxonomySlug);
+            if (is_string($termUrl)) {
+                $this->createTermEvent($eventType, $taxonomySlug, $termId, $termUrl);
+            }
+        }
     }
 
     private function createTermEvent(string $eventType, string $taxonomySlug, int $termId, string $url): void
