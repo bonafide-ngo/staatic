@@ -148,11 +148,7 @@ Suggested entry format:
 
 ## License
 
-The upstream code is distributed under the BSD 3-Clause License. See [`license.txt`](license.txt), and preserve its copyright, conditions, and disclaimer when redistributing source or binaries.
-
-The BSD 3-Clause license prohibits using the copyright holder's or contributors' names to endorse or promote a derived product without specific prior written permission. This license does not grant trademark rights. Do not use upstream names or branding in a way that suggests this fork is official or endorsed; seek permission before using those names to promote the fork.
-
-This notice clarifies the project's status but is not a guarantee of legal protection. Review the licenses for bundled third-party dependencies and assets separately.
+Please note the upstream code is distributed under the BSD 3-Clause License. See [`license.txt`](license.txt), and preserve its copyright, conditions, and disclaimer when redistributing source or binaries.
 
 ## Upstream resources
 
